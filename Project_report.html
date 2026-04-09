@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Download Organizer - 프로젝트 보고서</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --line: #d7dfeb;
+      --text: #1f2937;
+      --muted: #5b6678;
+      --primary: #0f4c81;
+      --primary-soft: #e8f1fb;
+      --accent: #2b7fff;
+      --ok: #0f766e;
+      --warn: #b45309;
+      --shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+      background: linear-gradient(180deg, #eef4fb 0%, var(--bg) 180px);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0f4c81, #2563eb);
+      color: white;
+      border-radius: 26px;
+      padding: 34px 36px;
+      box-shadow: var(--shadow);
+      margin-bottom: 26px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 2.2rem;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 760px;
+      color: rgba(255,255,255,0.92);
+      font-size: 1.02rem;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .hero-tag {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin: 0 0 28px;
+    }
+
+    .mini-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+    }
+
+    .mini-card .label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    .mini-card .value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .section-num {
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    .section p {
+      margin: 0 0 12px;
+    }
+
+    .feature-grid,
+    .two-col,
+    .todo-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr 1fr; }
+    .todo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      background: #fbfdff;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+
+    ul {
+      margin: 10px 0 0 18px;
+      padding: 0;
+    }
+
+    li { margin: 6px 0; }
+
+    .screen {
+      border: 1px dashed #9bb7dc;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #f8fbff, #eef4ff);
+      padding: 18px;
+    }
+
+    .screen-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+
+    .mock-window {
+      border: 1px solid #ccd8eb;
+      border-radius: 16px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .mock-top {
+      background: #eff6ff;
+      border-bottom: 1px solid #dbe4f0;
+      padding: 12px 16px;
+      font-weight: 700;
+      color: #274690;
+    }
+
+    .mock-body {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 240px;
+    }
+
+    .mock-side {
+      border-right: 1px solid #e5e7eb;
+      padding: 14px;
+      background: #fbfdff;
+    }
+
+    .mock-main {
+      padding: 14px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin: 0 8px 8px 0;
+    }
+
+    .mini-box {
+      border: 1px solid #d8e1ee;
+      border-radius: 12px;
+      background: white;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f3f7fc;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .good { color: var(--ok); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+
+    .footer {
+      color: var(--muted);
+      text-align: center;
+      margin-top: 10px;
+      font-size: 0.94rem;
+    }
+
+    @media (max-width: 980px) {
+      .summary-grid,
+      .feature-grid,
+      .two-col,
+      .todo-grid,
+      .mock-body {
+        grid-template-columns: 1fr;
+      }
+      .mock-side {
+        border-right: 0;
+        border-bottom: 1px solid #e5e7eb;
+      }
+      .hero { padding: 28px 22px; }
+      .section { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <h1>Smart Download Organizer</h1>
+      <p>
+        다운로드 폴더에 누적되는 문서, 이미지, 압축 파일, 설치 파일 등을
+        파일 유형과 날짜 기준으로 정리하고, 실행 전 미리보기와 작업 로그 저장 기능을 제공하는 Windows 유틸리티이다.
+      </p>
+      <div class="hero-tags">
+        <span class="hero-tag">Windows Utility</span>
+        <span class="hero-tag">Python GUI</span>
+        <span class="hero-tag">Preview Before Move</span>
+        <span class="hero-tag">JSON Log</span>
+      </div>
+    </header>
+
+    <section class="summary-grid">
+      <div class="mini-card">
+        <div class="label">프로그램명</div>
+        <div class="value">Smart Download Organizer</div>
+      </div>
+      <div class="mini-card">
+        <div class="label">개발 환경</div>
+        <div class="value">Python + Tkinter</div>
+      </div>
+      <div class="mini-card">
+        <div class="label">대상 플랫폼</div>
+        <div class="value">Windows 10 / 11</div>
+      </div>
+      <div class="mini-card">
+        <div class="label">핵심 목표</div>
+        <div class="value">다운로드 폴더 자동 정리</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">1</div>
+        <h2>기획</h2>
+      </div>
+      <p>
+        다운로드 폴더에는 문서, 이미지, 압축 파일, 실행 파일 등이 계속 누적되어 원하는 파일을 빠르게 찾기 어렵다.
+        특히 파일을 임시로 내려받은 뒤 정리하지 않으면 폴더가 혼잡해지고, 필요한 자료를 다시 찾는 데 시간이 많이 든다.
+      </p>
+      <p>
+        이를 해결하기 위해 사용자가 지정한 폴더를 <strong>파일 유형</strong>과 <strong>날짜</strong> 기준으로 자동 분류하고,
+        실제 이동 전에 정리 결과를 확인할 수 있는 미리보기 기능을 포함한 Windows 유틸리티를 제작하였다.
+      </p>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">2</div>
+        <h2>구성물</h2>
+      </div>
+      <div class="feature-grid">
+        <div class="card">
+          <h3>주요 기능</h3>
+          <ul>
+            <li>대상 폴더 선택</li>
+            <li>파일 유형별 정리</li>
+            <li>연-월 기준 정리</li>
+            <li>실행 전 미리보기</li>
+            <li>중복 파일 처리 방식 선택</li>
+            <li>작업 로그 저장</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>정리 대상 예시</h3>
+          <ul>
+            <li>문서: pdf, docx, hwp, txt</li>
+            <li>이미지: jpg, png, gif, webp</li>
+            <li>압축: zip, rar, 7z</li>
+            <li>실행 파일: exe, msi</li>
+            <li>코드: py, cpp, c, js, java</li>
+            <li>기타: 규칙에 속하지 않는 파일</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note">
+        정리 방식은 파일 유형별, 연-월별, 또는 파일 유형/연-월 복합 구조 중에서 선택할 수 있도록 구성하였다.
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">3</div>
+        <h2>실현 방법</h2>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3>구현 방식</h3>
+          <p>
+            프로그램은 Python 기반으로 구현하였고, GUI는 Tkinter를 사용하였다.
+            파일 목록 탐색과 이동 예정 경로 계산을 통해 미리보기 기능을 제공하며,
+            실제 정리 단계에서 선택한 규칙에 따라 폴더를 생성하고 파일을 이동하도록 설계하였다.
+          </p>
+        </div>
+        <div class="card">
+          <h3>사용 기술</h3>
+          <ul>
+            <li>Python</li>
+            <li>Tkinter</li>
+            <li>pathlib / shutil</li>
+            <li>JSON 로그 저장</li>
+            <li>PyInstaller 배포</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note">
+        AI 도구를 활용해 전체 기능 설계, UI 배치, README 및 제출 문서 초안을 빠르게 구성하였다.
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">4</div>
+        <h2>결과</h2>
+      </div>
+      <p>
+        프로그램은 정리 전 미리보기를 통해 이동 대상 파일과 목적지 경로를 목록으로 보여주고,
+        사용자가 내용을 확인한 뒤 실제 정리를 수행한다. 정리 후에는 대상 폴더 내부에 JSON 로그 파일을 남겨 작업 내역을 확인할 수 있다.
+      </p>
+
+      <div class="screen">
+        <div class="screen-title">실행 화면 예시</div>
+        <div class="mock-window">
+          <div class="mock-top">Smart Download Organizer</div>
+          <div class="mock-body">
+            <div class="mock-side">
+              <div class="pill">대상 폴더 선택</div>
+              <div class="mini-box">정리 방식: 파일 유형 / 연-월</div>
+              <div class="mini-box">중복 처리: 이름 변경 후 보관</div>
+              <div class="mini-box">하위 폴더 포함 여부 선택</div>
+              <div class="mini-box">미리보기 / 정리 실행 버튼</div>
+            </div>
+            <div class="mock-main">
+              <table>
+                <thead>
+                  <tr>
+                    <th>파일명</th>
+                    <th>분류 결과</th>
+                    <th>목적지 경로</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>report.pdf</td>
+                    <td>Documents</td>
+                    <td>Documents/2026-04/</td>
+                  </tr>
+                  <tr>
+                    <td>image01.png</td>
+                    <td>Images</td>
+                    <td>Images/2026-04/</td>
+                  </tr>
+                  <tr>
+                    <td>installer.msi</td>
+                    <td>Executables</td>
+                    <td>Executables/2026-04/</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="note">실제 제출 시 이 영역은 프로그램 실행 스크린샷으로 교체하면 된다.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">5</div>
+        <h2>특장점</h2>
+      </div>
+      <div class="feature-grid">
+        <div class="card">
+          <h3>정리 효율성</h3>
+          <p><span class="good">반복적인 폴더 정리 작업을 자동화</span>하여 사용자가 수동으로 파일을 이동하는 부담을 줄일 수 있다.</p>
+        </div>
+        <div class="card">
+          <h3>안전성</h3>
+          <p>정리 전에 미리보기 목록을 제공하므로 사용자는 파일 이동 결과를 확인한 뒤 실행할 수 있다.</p>
+        </div>
+        <div class="card">
+          <h3>실용성</h3>
+          <p>문서, 이미지, 압축 파일, 실행 파일 등 실제 다운로드 폴더에서 자주 누적되는 항목을 바로 관리할 수 있다.</p>
+        </div>
+        <div class="card">
+          <h3>기록성</h3>
+          <p>정리 작업 후 JSON 로그를 남겨 언제 어떤 파일이 어떻게 이동되었는지 추적할 수 있다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">6</div>
+        <h2>한계점</h2>
+      </div>
+      <ul>
+        <li>파일 내용을 분석하는 방식이 아니라 확장자 중심 분류이므로 의미 기반 정리는 지원하지 않는다.</li>
+        <li>고급 중복 비교나 해시 기반 완전 중복 제거 기능은 포함하지 않았다.</li>
+        <li>자동 스케줄 실행 기능은 현재 제공하지 않는다.</li>
+        <li>UI는 제출용 MVP 수준으로 구성되어 있어 사용자 맞춤 옵션은 제한적이다.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="section-num">7</div>
+        <h2>Todo</h2>
+      </div>
+      <div class="todo-grid">
+        <div class="card">
+          <ul>
+            <li>사용자 정의 확장자 규칙 추가</li>
+            <li>자동 주기 실행 기능 추가</li>
+            <li>대용량 파일 우선 정리 기능</li>
+          </ul>
+        </div>
+        <div class="card">
+          <ul>
+            <li>중복 파일 고급 비교 기능</li>
+            <li>검색 및 필터 기능 강화</li>
+            <li>UI 디자인 개선 및 통계 화면 추가</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      Smart Download Organizer · 프로젝트 보고서 HTML
+    </div>
+  </div>
+</body>
+</html>

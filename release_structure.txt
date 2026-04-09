@@ -1,0 +1,14 @@
+[GitHub Repository 권장 구조]
+smart-download-organizer/
+├─ src/
+│  └─ app.py
+├─ build.bat
+├─ requirements.txt
+├─ README.md
+└─ .gitignore
+
+[GitHub Release 권장 구조]
+SmartDownloadOrganizer_v1.0.0.zip
+└─ SmartDownloadOrganizer/
+   ├─ SmartDownloadOrganizer.exe
+   └─ _internal/
