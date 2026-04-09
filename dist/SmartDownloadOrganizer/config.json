@@ -1,0 +1,9 @@
+{
+  "folder": "C:/Users/user/Downloads",
+  "mode": "category",
+  "include_subfolders": false,
+  "skip_large_files": false,
+  "large_file_limit_mb": "500",
+  "duplicate_mode": "rename",
+  "saved_at": "2026-04-09 10:47:18"
+}
